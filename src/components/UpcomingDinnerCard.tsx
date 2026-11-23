@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { usePoker } from "@/contexts/PokerContext";
 import { Calendar, User, ChefHat } from "lucide-react";
-import { format, isAfter, parseISO } from "date-fns";
+import { format, isBefore, parseISO, startOfToday } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useNavigate } from "react-router-dom";
 
@@ -37,7 +37,7 @@ export function UpcomingDinnerCard() {
       const scheduledDate = typeof entry.scheduledDate === 'string' 
         ? parseISO(entry.scheduledDate)
         : entry.scheduledDate;
-      return isAfter(scheduledDate, new Date()) && entry.status !== 'cancelled';
+      return !isBefore(scheduledDate, startOfToday()) && entry.status !== 'cancelled';
     })
     .sort((a, b) => {
       const dateA = typeof a.scheduledDate === 'string' ? parseISO(a.scheduledDate) : a.scheduledDate;
