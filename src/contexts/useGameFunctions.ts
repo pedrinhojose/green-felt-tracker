@@ -286,9 +286,22 @@ export function useGameFunctions(
       console.log(`Atualizando jackpot: ${season.jackpot} + ${jackpotContribution} = ${season.jackpot + jackpotContribution}`);
       
       // Update the season with the new jackpot amount
+      // Marca na escala de jantares a data desta partida como "Realizado"
+      // (entrada mais próxima, até 3 dias de diferença, ainda não realizada/cancelada)
+      const gameTime = new Date(game.date).getTime();
+      let matchId: string | null = null;
+      let bestDiff = 3 * 24 * 60 * 60 * 1000;
+      (season.hostSchedule || []).forEach(entry => {
+        if (entry.status === 'completed' || entry.status === 'cancelled') return;
+        const diff = Math.abs(new Date(entry.scheduledDate).getTime() - gameTime);
+        if (diff <= bestDiff) { bestDiff = diff; matchId = entry.id; }
+      });
       const updatedSeason = {
         ...season,
-        jackpot: season.jackpot + jackpotContribution
+        jackpot: season.jackpot + jackpotContribution,
+        hostSchedule: (season.hostSchedule || []).map(entry =>
+          entry.id === matchId ? { ...entry, status: 'completed' as const } : entry
+        )
       };
       await pokerDB.saveSeason(updatedSeason);
       
