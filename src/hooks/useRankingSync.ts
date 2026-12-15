@@ -111,7 +111,7 @@ export function useRankingSync() {
       await pokerDB.saveRankingsBulk(newRankings);
       console.log("Fotos sincronizadas:", newRankings.filter(r => r.photoUrl).length, "de", newRankings.length);
       
-      return newRankings.sort((a, b) => b.totalPoints - a.totalPoints);
+      return await pokerDB.getRankings(seasonId);
     } catch (error) {
       console.error("Erro ao recalcular rankings:", error);
       toast({

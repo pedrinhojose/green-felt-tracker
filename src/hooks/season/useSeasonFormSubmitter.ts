@@ -1,3 +1,4 @@
+import { withRankingTiebreakRules } from "@/lib/utils/rankingTiebreak";
 
 import { useToast } from "@/components/ui/use-toast";
 import { Season } from "@/lib/db/models";
@@ -72,7 +73,7 @@ export function useSeasonFormSubmitter(
         weeklyPrizeSchema: weeklyPrizeEntries,
         seasonPrizeSchema: seasonPrizeEntries,
         blindStructure: validatedBlindLevels,
-        houseRules: data.houseRules || '',
+        houseRules: withRankingTiebreakRules(data.houseRules),
         financialParams: {
           buyIn: Number(data.buyIn),
           rebuy: Number(data.rebuy),

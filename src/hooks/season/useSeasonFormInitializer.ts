@@ -1,3 +1,4 @@
+import { withRankingTiebreakRules } from "@/lib/utils/rankingTiebreak";
 
 import { useEffect } from "react";
 import { UseFormSetValue } from "react-hook-form";
@@ -31,7 +32,7 @@ export function useSeasonFormInitializer(
       setValue('jackpotContribution', activeSeason.financialParams.jackpotContribution);
       setValue('clubFundContribution', activeSeason.financialParams.clubFundContribution);
       setValue('pixKey', activeSeason.financialParams.pixKey || '');
-      setValue('houseRules', activeSeason.houseRules || '');
+      setValue('houseRules', withRankingTiebreakRules(activeSeason.houseRules));
       
       // Elimination reward config
       const elimConfig = activeSeason.eliminationRewardConfig;
@@ -74,7 +75,7 @@ export function useSeasonFormInitializer(
         setValue('jackpotContribution', inherit.financialParams.jackpotContribution);
         setValue('clubFundContribution', inherit.financialParams.clubFundContribution);
         setValue('pixKey', inherit.financialParams.pixKey || '');
-        setValue('houseRules', inherit.houseRules || '');
+        setValue('houseRules', withRankingTiebreakRules(inherit.houseRules));
 
         const elim = inherit.eliminationRewardConfig;
         setValue('eliminationRewardEnabled', elim?.enabled ?? false);
@@ -100,7 +101,7 @@ export function useSeasonFormInitializer(
       setValue('jackpotContribution', 5);
       setValue('clubFundContribution', 2);
       setValue('pixKey', '');
-      setValue('houseRules', '');
+      setValue('houseRules', withRankingTiebreakRules());
       
       // Default elimination reward config (disabled)
       setValue('eliminationRewardEnabled', false);

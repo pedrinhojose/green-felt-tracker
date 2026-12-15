@@ -1,3 +1,4 @@
+import { compareRankings } from "@/lib/utils/rankingTiebreak";
 
 import { Game, Player, Season, RankingEntry } from "@/lib/db/models";
 import { PlayerPerformanceStats, getPlayerName } from "../types";
@@ -188,13 +189,14 @@ export function calculatePlayerStats({
     });
   });
   
-  return calculateFinalMetrics(playerStatsMap, finishedGames, weeklyPrizePositions);
+  return calculateFinalMetrics(playerStatsMap, finishedGames, weeklyPrizePositions, targetRankings);
 }
 
 function calculateFinalMetrics(
   playerStatsMap: Map<string, PlayerPerformanceStats>,
   finishedGames: Game[],
-  weeklyPrizePositions: number
+  weeklyPrizePositions: number,
+  targetRankings: RankingEntry[]
 ): PlayerPerformanceStats[] {
   // Calcular métricas finais para cada jogador
   playerStatsMap.forEach((playerStat, playerId) => {
@@ -232,8 +234,9 @@ function calculateFinalMetrics(
   });
   
   // Converter mapa para array e ordenar por total de pontos (do ranking)
+  const rankOrder = new Map([...targetRankings].sort(compareRankings).map((r, index) => [r.playerId, index]));
   const playerStatsArray = Array.from(playerStatsMap.values())
-    .sort((a, b) => b.totalPoints - a.totalPoints);
+    .sort((a, b) => b.totalPoints - a.totalPoints || (rankOrder.get(a.playerId) ?? Infinity) - (rankOrder.get(b.playerId) ?? Infinity));
   
   console.log("Final player stats calculated:", playerStatsArray.length);
   console.log("Sample player stat:", playerStatsArray[0]);

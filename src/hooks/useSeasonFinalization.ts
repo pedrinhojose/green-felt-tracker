@@ -1,3 +1,4 @@
+import { compareRankings } from "@/lib/utils/rankingTiebreak";
 
 import { useToast } from "@/components/ui/use-toast";
 import { pokerDB } from '../lib/db';
@@ -26,7 +27,7 @@ export function useSeasonFinalization(
 
     // Get ranking to distribute jackpot
     const rankings = await pokerDB.getRankings(seasonId);
-    const sortedRankings = rankings.sort((a, b) => b.totalPoints - a.totalPoints);
+    const sortedRankings = rankings.sort(compareRankings);
 
     // Get user ID and organization ID for the distributions
     const { data: { session } } = await supabase.auth.getSession();

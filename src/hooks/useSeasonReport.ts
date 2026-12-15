@@ -1,3 +1,4 @@
+import { compareRankings } from "@/lib/utils/rankingTiebreak";
 
 import { usePoker } from "@/contexts/PokerContext";
 import { usePlayerStats } from "./reports/usePlayerStats";
@@ -50,7 +51,7 @@ export function useSeasonReport() {
     console.log("Prize schema:", activeSeason.seasonPrizeSchema);
     
     // Ordenar jogadores por pontuação (os rankings já estão ordenados por pontos)
-    const sortedRankings = [...rankings];
+    const sortedRankings = [...rankings].sort(compareRankings);
     
     // Obter o schema de premiação da temporada
     const prizeSchema = activeSeason.seasonPrizeSchema;

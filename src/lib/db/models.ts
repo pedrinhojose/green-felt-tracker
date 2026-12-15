@@ -112,6 +112,8 @@ export interface GamePlayer {
 }
 
 export interface RankingEntry {
+  positionCounts?: Record<number, number>;
+  totalEliminations?: number;
   id: string;
   playerId: string;
   playerName: string;

@@ -1,3 +1,4 @@
+import { withRankingTiebreakRules } from "@/lib/utils/rankingTiebreak";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,11 +8,13 @@ import { jsPDF } from "jspdf";
 import { useToast } from "@/components/ui/use-toast";
 
 export default function HouseRules() {
-  const { activeSeason } = usePoker();
+  const { activeSeason: selectedSeason, seasons } = usePoker();
+  const activeSeason = selectedSeason ?? [...seasons].sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime())[0];
+  const houseRules = withRankingTiebreakRules(activeSeason?.houseRules);
   const { toast } = useToast();
 
   const exportToPDF = () => {
-    if (!activeSeason?.houseRules) {
+    if (!activeSeason) {
       toast({
         title: "Erro",
         description: "Não há regras configuradas para exportar.",
@@ -44,7 +47,7 @@ export default function HouseRules() {
       const marginBottom = 20;
       
       // Split text into paragraphs and format each one
-      const paragraphs = activeSeason.houseRules.split('\n').filter(p => p.trim() !== '');
+      const paragraphs = houseRules.split('\n').filter(p => p.trim() !== '');
       
       paragraphs.forEach((paragraph, index) => {
         // Check if we need a new page
@@ -109,7 +112,7 @@ export default function HouseRules() {
     );
   }
 
-  if (!activeSeason.houseRules || activeSeason.houseRules.trim() === '') {
+  if (!houseRules.trim()) {
     return (
       <div className="container mx-auto px-4 py-6">
         <Card>
@@ -158,7 +161,7 @@ export default function HouseRules() {
                 color: '#e2e8f0'
               }}
             >
-              {activeSeason.houseRules.split('\n').map((paragraph, index) => (
+              {houseRules.split('\n').map((paragraph, index) => (
                 paragraph.trim() !== '' && (
                   <p key={index} className="mb-4">
                     {paragraph}

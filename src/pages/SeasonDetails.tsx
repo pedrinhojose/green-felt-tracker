@@ -1,3 +1,4 @@
+import { compareRankings } from "@/lib/utils/rankingTiebreak";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -124,7 +125,7 @@ export default function SeasonDetails() {
     }
 
     // Ordenar rankings por pontos (decrescente)
-    const sortedRankings = [...rankings].sort((a, b) => b.totalPoints - a.totalPoints);
+    const sortedRankings = [...rankings].sort(compareRankings);
     console.log("Sorted rankings:", sortedRankings.map(r => ({ 
       name: r.playerName, 
       points: r.totalPoints 
@@ -189,7 +190,7 @@ export default function SeasonDetails() {
     if (!gamesData.length) return;
     
     // Ordenar ranking por pontos (decrescente)
-    const sortedRankings = [...rankingsData].sort((a, b) => b.totalPoints - a.totalPoints);
+    const sortedRankings = [...rankingsData].sort(compareRankings);
     
     const playerStatsMap = new Map<string, PlayerStat>();
     
@@ -256,8 +257,9 @@ export default function SeasonDetails() {
     });
     
     // Converter o Map para array e ordenar por pontos
+    const rankOrder = new Map(sortedRankings.map((r, index) => [r.playerId, index]));
     const playerStatsArray = Array.from(playerStatsMap.values())
-      .sort((a, b) => b.totalPoints - a.totalPoints);
+      .sort((a, b) => (rankOrder.get(a.playerId) ?? Infinity) - (rankOrder.get(b.playerId) ?? Infinity));
     
     setPlayerStats(playerStatsArray);
   }, []);
@@ -359,7 +361,7 @@ export default function SeasonDetails() {
   
   // Memoizar rankings ordenados
   const sortedRankings = useMemo(() => {
-    return [...rankings].sort((a, b) => b.totalPoints - a.totalPoints);
+    return [...rankings].sort(compareRankings);
   }, [rankings]);
 
   // Memoizar jogos ordenados por data (mais recente primeiro)

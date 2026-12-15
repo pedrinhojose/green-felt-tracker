@@ -1,3 +1,4 @@
+import { compareRankings, enrichRankingTiebreaks, withRankingTiebreakRules } from "@/lib/utils/rankingTiebreak";
 import { useState, useEffect, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -100,6 +101,7 @@ export default function PublicSeasonView() {
           totalPrizePool: g.total_prize_pool,
           dinnerCost: g.dinner_cost,
           isFinished: g.is_finished,
+          isStandalone: g.is_standalone,
           userId: g.user_id,
           organizationId: g.organization_id,
           createdAt: new Date(g.created_at)
@@ -111,8 +113,14 @@ export default function PublicSeasonView() {
           convertedSeason.scoreSchema ?? []
         );
 
+        const finishedIds = convertedGames.filter(g => g.isFinished).map(g => g.id);
+        const eliminationResult = finishedIds.length
+          ? await supabase.from('eliminations').select('game_id, eliminator_player_id')
+            .eq('organization_id', seasonData.organization_id).in('game_id', finishedIds)
+          : { data: [], error: null };
+        if (eliminationResult.error) throw eliminationResult.error;
         setSeason(convertedSeason);
-        setRankings(enrichedRankings);
+        setRankings(enrichRankingTiebreaks(enrichedRankings, convertedGames, eliminationResult.data ?? []).sort(compareRankings));
         setGames(convertedGames);
       } catch (error) {
         console.error('Erro ao carregar temporada pública:', error);
@@ -124,6 +132,13 @@ export default function PublicSeasonView() {
 
     loadPublicSeasonData();
   }, [shareToken]);
+
+  // Keep hooks unconditional as loading changes to the finished-season view.
+  const totalJackpot = useMemo(() => {
+    if (!season) return 0;
+    if (season.isActive || season.jackpot > 0) return season.jackpot;
+    return games.reduce((total, game) => total + ((game.players?.length || 0) * (season.financialParams?.jackpotContribution || 0)), 0);
+  }, [season, games]);
 
   if (loading) {
     return (
@@ -146,21 +161,6 @@ export default function PublicSeasonView() {
     );
   }
 
-  // Calcular jackpot correto (para temporadas encerradas com jackpot zerado)
-  const totalJackpot = useMemo(() => {
-    if (season.isActive || season.jackpot > 0) {
-      return season.jackpot;
-    }
-    
-    // Para temporadas encerradas com jackpot zerado, calcular baseado na contribuição real
-    return games.reduce((total, game) => {
-      const playerCount = game.players?.length || 0;
-      const jackpotContribution = season.financialParams?.jackpotContribution || 0;
-      return total + (playerCount * jackpotContribution);
-    }, 0);
-  }, [season, games]);
-
-
   const totalGames = games.length;
   const totalPlayers = rankings.length;
   const showPointBreakdown = rankings.some((player) => (player.pointsFromEliminations ?? 0) > 0);
@@ -168,7 +168,7 @@ export default function PublicSeasonView() {
   // Calcular ganhadores do jackpot
   const jackpotWinners = [];
   if (season.seasonPrizeSchema && Array.isArray(season.seasonPrizeSchema)) {
-    const sortedRankings = [...rankings].sort((a, b) => b.totalPoints - a.totalPoints);
+    const sortedRankings = [...rankings].sort(compareRankings);
     
     for (let i = 0; i < Math.min(season.seasonPrizeSchema.length, sortedRankings.length); i++) {
       const prizeEntry = season.seasonPrizeSchema[i];
@@ -315,6 +315,11 @@ export default function PublicSeasonView() {
           </CardContent>
         </Card>
 
+
+        <Card>
+          <CardHeader><CardTitle>Regras da Casa</CardTitle></CardHeader>
+          <CardContent><p className="whitespace-pre-line text-sm">{withRankingTiebreakRules(season.houseRules)}</p></CardContent>
+        </Card>
 
         {/* Footer */}
         <div className="text-center text-sm text-muted-foreground pt-4">

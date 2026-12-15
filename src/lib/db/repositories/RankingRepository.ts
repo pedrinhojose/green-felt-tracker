@@ -7,6 +7,8 @@ import { SupabaseCore } from '../core/SupabaseCore';
 import { SupabaseQueryInterceptor } from '../../utils/supabaseQueryInterceptor';
 import { sanitizeUUID, debugUUID } from '../../utils/uuidUtils';
 import { v5 as uuidv5 } from 'uuid';
+import { compareRankings, enrichRankingTiebreaks } from '../../utils/rankingTiebreak';
+import type { Game } from '../models';
 
 export class RankingRepository extends SupabaseCore {
   private idbDb: Promise<IDBPDatabase<PokerDB>> | null = null;
@@ -99,7 +101,7 @@ export class RankingRepository extends SupabaseCore {
         
         console.log("Valid rankings after player filter:", validRankings.length);
         
-        const mappedRankings = validRankings.map(ranking => ({
+        const baseRankings = validRankings.map(ranking => ({
           id: ranking.id,
           playerId: ranking.player_id,
           playerName: ranking.player_name,
@@ -108,7 +110,23 @@ export class RankingRepository extends SupabaseCore {
           gamesPlayed: ranking.games_played,
           bestPosition: ranking.best_position,
           seasonId: ranking.season_id
-        })).sort((a, b) => b.totalPoints - a.totalPoints);
+        }));
+
+        const { data: gamesData, error: gamesError } = await supabase.from('games')
+          .select('id, season_id, players, is_finished, is_standalone')
+          .eq('season_id', sanitizedSeasonId).eq('organization_id', sanitizedOrgId);
+        if (gamesError) throw gamesError;
+        const finishedIds = (gamesData ?? []).filter(g => g.is_finished && !g.is_standalone).map(g => g.id);
+        const eliminationResult = finishedIds.length
+          ? await supabase.from('eliminations').select('game_id, eliminator_player_id')
+            .eq('organization_id', sanitizedOrgId).in('game_id', finishedIds)
+          : { data: [], error: null };
+        if (eliminationResult.error) throw eliminationResult.error;
+        const history = (gamesData ?? []).map(g => ({
+          id: g.id, seasonId: g.season_id, players: g.players,
+          isFinished: g.is_finished, isStandalone: g.is_standalone
+        })) as unknown as Game[];
+        const mappedRankings = enrichRankingTiebreaks(baseRankings, history, eliminationResult.data ?? []).sort(compareRankings);
         
         console.log("Final mapped and sorted rankings:", mappedRankings.map(r => ({
           name: r.playerName,
@@ -135,7 +153,8 @@ export class RankingRepository extends SupabaseCore {
         console.log("Rankings filtrados para esta temporada:", seasonRankings.length);
         
         // Ordene por pontos em ordem decrescente
-        return seasonRankings.sort((a, b) => b.totalPoints - a.totalPoints);
+        const games = await db.getAll('games');
+        return enrichRankingTiebreaks(seasonRankings, games).sort(compareRankings);
       } catch (error) {
         console.error("Erro ao buscar rankings:", error);
         return [];

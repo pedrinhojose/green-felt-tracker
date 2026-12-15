@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Badge } from "@/components/ui/badge";
+import { RANKING_TIEBREAK_RULES } from "@/lib/utils/rankingTiebreak";
 
 interface RankingTableProps {
   sortedRankings: RankingEntry[];
@@ -45,6 +46,10 @@ export default function RankingTable({
       <Card className="shadow-mobile">
         <CardHeader className="pb-2">
           <CardTitle className="text-lg">Classificação</CardTitle>
+          <details className="text-xs text-muted-foreground">
+            <summary className="cursor-pointer">Critérios de desempate</summary>
+            <p className="whitespace-pre-line mt-2">{RANKING_TIEBREAK_RULES}</p>
+          </details>
           {hasAnyElimPoints && (
             <p className="text-xs text-muted-foreground">
               Pontos = colocação nas partidas + bônus por eliminações.
@@ -110,6 +115,10 @@ export default function RankingTable({
     <Card className="shadow-mobile">
       <CardHeader className="pb-2">
         <CardTitle>Classificação</CardTitle>
+        <details className="text-sm text-muted-foreground">
+          <summary className="cursor-pointer">Critérios de desempate</summary>
+          <p className="whitespace-pre-line mt-2">{RANKING_TIEBREAK_RULES}</p>
+        </details>
       </CardHeader>
       <CardContent className="mobile-card">
         <div id="ranking-table" ref={rankingTableRef} className="mobile-table-container">

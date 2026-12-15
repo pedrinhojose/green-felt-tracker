@@ -1,3 +1,4 @@
+import { compareRankings } from "@/lib/utils/rankingTiebreak";
 
 import { useEffect, useState } from "react";
 import { usePoker } from "@/contexts/PokerContext";
@@ -32,7 +33,7 @@ useEffect(() => {
   });
   
   // Sort rankings by total points in descending order
-  const sorted = [...rankings].sort((a, b) => b.totalPoints - a.totalPoints);
+  const sorted = [...rankings].sort(compareRankings);
   setSortedRankings(sorted);
   setLastUpdatedAt(new Date());
   

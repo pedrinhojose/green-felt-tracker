@@ -1,3 +1,4 @@
+import { compareRankings } from "@/lib/utils/rankingTiebreak";
 
 import { useEffect, useState } from "react";
 import { usePoker } from "@/contexts/PokerContext";
@@ -12,7 +13,7 @@ export default function RankingCard() {
 
   useEffect(() => {
     const sorted = [...rankings]
-      .sort((a, b) => b.totalPoints - a.totalPoints)
+      .sort(compareRankings)
       .slice(0, 3);
     setTopPlayers(sorted);
   }, [rankings]);
