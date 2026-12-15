@@ -1,5 +1,6 @@
 
-import { createContext, useContext, useEffect, ReactNode } from 'react';
+import { useContext, useEffect, ReactNode } from 'react';
+import { PokerContext } from './pokerContextStore';
 import { pokerDB } from '../lib/db';
 import { useToast } from "@/components/ui/use-toast";
 import { PokerContextProps } from './types';
@@ -29,9 +30,6 @@ async function loadOpenStandaloneGames(orgId: string) {
     }));
   } catch { return []; }
 }
-
-// Create context with undefined as initial value
-const PokerContext = createContext<PokerContextProps | undefined>(undefined);
 
 export function PokerProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();

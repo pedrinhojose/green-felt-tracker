@@ -9,3 +9,6 @@
 - [x] Include approved criteria in House Rules and preserve existing text (2ª Temporada 2026 saved and confirmed).
 - [x] Run regression tests and verify ended-season order (9 tests pass; public screen tested with isolated history fixtures; live data confirms four vs two wins).
 - [ ] Verify authenticated ranking and new season finalization on real accounts — blocked by user-managed Supabase session availability.
+
+# Preview context recovery
+- [x] Isolate PokerContext identity from provider hot updates; verified the affected live mobile dashboard recovers and the sidebar season selector renders. Build OK; 9 regression tests pass.
