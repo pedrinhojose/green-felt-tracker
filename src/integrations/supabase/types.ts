@@ -23,6 +23,7 @@ export type Database = {
           season_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           conteudo?: string
           id?: string
@@ -54,6 +55,7 @@ export type Database = {
           password_hash: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_email: string
           apahub_user_id?: string | null
@@ -95,6 +97,7 @@ export type Database = {
           updated_at: string
           value: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           key: string
@@ -122,6 +125,7 @@ export type Database = {
           user_id: string
           withdrawal_date: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -164,6 +168,7 @@ export type Database = {
           total_buyin: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cash_table_id: string
           cashout_amount?: number
@@ -237,6 +242,7 @@ export type Database = {
           status: Database["public"]["Enums"]["cash_table_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           big_blind?: number
           closed_at?: string | null
@@ -295,6 +301,7 @@ export type Database = {
           session_id: string
           transaction_type: Database["public"]["Enums"]["cash_transaction_type"]
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           cash_table_id: string
@@ -353,6 +360,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -389,6 +397,7 @@ export type Database = {
           position: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           eliminated_player_id: string
@@ -422,6 +431,7 @@ export type Database = {
           organization_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -464,6 +474,7 @@ export type Database = {
           updated_at: string
           uploaded_by: string
         }
+        ComputedFields: never
         Insert: {
           caption?: string | null
           created_at?: string
@@ -527,6 +538,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -591,13 +603,14 @@ export type Database = {
           is_standalone: boolean
           number: number
           organization_id: string | null
-          players: Json
+          players: NonNullable<Json>
           public_share_token: string | null
           season_id: string | null
           standalone_config: Json | null
           total_prize_pool: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -607,7 +620,7 @@ export type Database = {
           is_standalone?: boolean
           number: number
           organization_id?: string | null
-          players?: Json
+          players?: NonNullable<Json>
           public_share_token?: string | null
           season_id?: string | null
           standalone_config?: Json | null
@@ -623,7 +636,7 @@ export type Database = {
           is_standalone?: boolean
           number?: number
           organization_id?: string | null
-          players?: Json
+          players?: NonNullable<Json>
           public_share_token?: string | null
           season_id?: string | null
           standalone_config?: Json | null
@@ -655,6 +668,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -691,6 +705,7 @@ export type Database = {
           updated_at: string
           viewer_user_id: string
         }
+        ComputedFields: never
         Insert: {
           access_email: string
           created_at?: string
@@ -730,17 +745,18 @@ export type Database = {
           is_blocked: boolean
           name: string
           plan_status: string
-          settings: Json
+          settings: NonNullable<Json>
           subscription_plan: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           is_blocked?: boolean
           name: string
           plan_status?: string
-          settings?: Json
+          settings?: NonNullable<Json>
           subscription_plan?: string
           updated_at?: string
         }
@@ -750,7 +766,7 @@ export type Database = {
           is_blocked?: boolean
           name?: string
           plan_status?: string
-          settings?: Json
+          settings?: NonNullable<Json>
           subscription_plan?: string
           updated_at?: string
         }
@@ -770,6 +786,7 @@ export type Database = {
           photo_url: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           birth_date?: string | null
           city?: string | null
@@ -816,6 +833,7 @@ export type Database = {
           updated_at: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -849,6 +867,7 @@ export type Database = {
           total_points: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           best_position?: number
           games_played?: number
@@ -905,6 +924,7 @@ export type Database = {
           total_jackpot: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           distributed_at?: string
@@ -937,17 +957,17 @@ export type Database = {
       }
       seasons: {
         Row: {
-          blind_structure: Json
+          blind_structure: NonNullable<Json>
           caixinha_balance: number
           created_at: string
           elimination_reward_config: Json | null
           end_date: string | null
           expected_end_date: string | null
-          financial_params: Json
+          financial_params: NonNullable<Json>
           game_frequency: string
           games_per_period: number
           games_per_week: number
-          host_schedule: Json
+          host_schedule: NonNullable<Json>
           house_rules: string | null
           id: string
           is_active: boolean
@@ -955,24 +975,25 @@ export type Database = {
           name: string
           organization_id: string | null
           public_share_token: string | null
-          score_schema: Json
-          season_prize_schema: Json
+          score_schema: NonNullable<Json>
+          season_prize_schema: NonNullable<Json>
           start_date: string
           user_id: string
-          weekly_prize_schema: Json
+          weekly_prize_schema: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
-          blind_structure?: Json
+          blind_structure?: NonNullable<Json>
           caixinha_balance?: number
           created_at?: string
           elimination_reward_config?: Json | null
           end_date?: string | null
           expected_end_date?: string | null
-          financial_params?: Json
+          financial_params?: NonNullable<Json>
           game_frequency?: string
           games_per_period?: number
           games_per_week?: number
-          host_schedule?: Json
+          host_schedule?: NonNullable<Json>
           house_rules?: string | null
           id: string
           is_active?: boolean
@@ -980,24 +1001,24 @@ export type Database = {
           name: string
           organization_id?: string | null
           public_share_token?: string | null
-          score_schema?: Json
-          season_prize_schema?: Json
+          score_schema?: NonNullable<Json>
+          season_prize_schema?: NonNullable<Json>
           start_date: string
           user_id: string
-          weekly_prize_schema?: Json
+          weekly_prize_schema?: NonNullable<Json>
         }
         Update: {
-          blind_structure?: Json
+          blind_structure?: NonNullable<Json>
           caixinha_balance?: number
           created_at?: string
           elimination_reward_config?: Json | null
           end_date?: string | null
           expected_end_date?: string | null
-          financial_params?: Json
+          financial_params?: NonNullable<Json>
           game_frequency?: string
           games_per_period?: number
           games_per_week?: number
-          host_schedule?: Json
+          host_schedule?: NonNullable<Json>
           house_rules?: string | null
           id?: string
           is_active?: boolean
@@ -1005,11 +1026,11 @@ export type Database = {
           name?: string
           organization_id?: string | null
           public_share_token?: string | null
-          score_schema?: Json
-          season_prize_schema?: Json
+          score_schema?: NonNullable<Json>
+          season_prize_schema?: NonNullable<Json>
           start_date?: string
           user_id?: string
-          weekly_prize_schema?: Json
+          weekly_prize_schema?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -1028,6 +1049,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1088,7 +1110,10 @@ export type Database = {
         }[]
       }
       get_caixinha_stats: { Args: { p_season_id: string }; Returns: Json }
-      get_super_admin_dashboard: { Args: never; Returns: Json }
+      get_super_admin_dashboard: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_user_organizations: {
         Args: { p_user_id: string }
         Returns: {
@@ -1109,7 +1134,10 @@ export type Database = {
         Returns: boolean
       }
       is_admin_of_organization: { Args: { org_id: string }; Returns: boolean }
-      is_current_user_viewer_account: { Args: never; Returns: boolean }
+      is_current_user_viewer_account: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       is_member_of_organization: { Args: { org_id: string }; Returns: boolean }
       is_super_admin: { Args: { _user_id: string }; Returns: boolean }
       is_viewer_of_organization: { Args: { org_id: string }; Returns: boolean }
